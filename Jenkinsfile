@@ -17,6 +17,24 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarCloud') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=khushiii18_automated-cicd \
+                            -Dsonar.organization=khushiii18 \
+                            -Dsonar.sources=. \
+                            -Dsonar.exclusions=**/node_modules/**,**/coverage/**
+                        """
+                    }
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 echo 'Building Docker image'
