@@ -3,6 +3,7 @@ pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 echo 'Checking out source code'
@@ -42,6 +43,13 @@ pipeline {
             }
         }
 
+        stage('Trivy Security Scan') {
+            steps {
+                echo 'Scanning Docker image for vulnerabilities'
+                sh 'trivy image --exit-code 0 devops-dashboard:latest'
+            }
+        }
+
         stage('Deploy') {
             steps {
                 echo 'Deploying application'
@@ -67,6 +75,10 @@ pipeline {
 
         failure {
             echo 'CI/CD pipeline failed. Check console output.'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
